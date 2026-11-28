@@ -1,33 +1,100 @@
 # Probabilistic Model of Neurodevelopmental Disorder Diagnosis
 
-## Overview
+This WebPPL project demonstrates how beliefs about four possible diagnoses
+change as clinical observations accumulate. It follows the staged assessment
+described in the final report: initial observations, physical examination,
+neuropsychological assessment, and genetic testing. **It is a conceptual
+demonstration, not a diagnostic tool.** All probabilities are simplified,
+illustrative values.
 
-This project uses **WebPPL** to demonstrate how diagnostic beliefs can change as new clinical evidence is observed. The model follows the idea of **Bayesian updating**: it starts with prior probabilities for several neurodevelopmental disorders and updates those beliefs after conditioning on symptoms, assessment results, or genetic tests.
+The modeled diagnoses are Down syndrome (DS), Williams syndrome (WS), fetal
+alcohol syndrome (FAS), and attention deficit/hyperactivity disorder (ADHD).
+The original final code labeled the fourth hypothesis `ASD`; this runnable
+version uses `ADHD` to match the report, README, and earlier experiments.
 
-The project focuses on:
-- Down Syndrome (DS)
-- Williams Syndrome (WS)
-- Fetal Alcohol Syndrome (FAS)
-- Attention Deficit/Hyperactivity Disorder (ADHD)
+## Quick start
 
-The model is intended as a conceptual demonstration of probabilistic reasoning, not as a clinically accurate diagnostic tool.
+Install [Node.js](https://nodejs.org/) and npm, then from this repository:
 
-## How the Model Works
+```sh
+npm ci
+npm start
+npm run demo
+```
 
-The code represents a simplified diagnostic process with several types of evidence:
+`npm start` prints the four prior probabilities. `npm run demo` observes
+short stature, cognitive impairment, slanted eyes, and a visuospatial deficit.
+The output contains the scenario name, observed findings, and posterior
+probability of each diagnosis. For example, the prior DS probability is
+`0.005`; it rises substantially with the DS-associated findings in `stage3`.
+Probabilities are rounded to six decimal places for display.
 
-- **Base rates:** initial probabilities assigned to each disorder.
-- **Preliminary observations:** findings such as short stature, general cognitive impairment, and high sociability.
-- **Physical examination:** features associated with particular disorders, such as flattened face, broad brows, widely spaced teeth, or thin upper lip.
-- **Neuropsychological assessment:** more specific findings such as visuo-spatial or language deficits.
-- **Genetic testing:** deterministic tests for Down Syndrome and Williams Syndrome in this simplified model.
+## Run an experiment
 
-Observed evidence is added using `condition(...)`. WebPPL's `Infer` function then calculates the posterior probability distribution, and `viz` displays the result.
+```sh
+npm run scenario -- --scenario stage1
+npm run scenario -- --scenario stage2
+npm run scenario -- --scenario ws_evidence
+npm run scenario -- --scenario ds_genetic_test
+```
 
-## What the Code Demonstrates
+| Scenario | Findings observed as true | Purpose |
+| --- | --- | --- |
+| `prior` | None | Starting beliefs |
+| `stage1` | Short stature | Initial observation |
+| `stage1_cognitive` | Short stature, cognitive impairment | Additional initial evidence |
+| `stage2` | Previous findings, slanted eyes | Physical examination |
+| `stage3` | Previous findings, visuospatial deficit | Further assessment |
+| `cognitive_only` | Cognitive impairment | Compare the effect of base rates |
+| `fas_evidence` | Cognitive impairment, thin upper lip | FAS-associated evidence |
+| `ws_evidence` | Cognitive impairment, broad brows, language deficit | WS-associated evidence |
+| `ds_genetic_test` | Positive DS genetic test | Idealized certainty |
 
-The numbered model versions explore different aspects of probabilistic diagnosis, including the influence of base rates, the effect of accumulating symptoms, background symptom probabilities, equal prior probabilities, and the certainty produced by genetic testing. The final model combines these ideas into one overall representation of the diagnostic process.
+The first five scenarios build evidence progressively. The remaining scenarios
+are separate examples corresponding to the report's other experiments. A
+positive DS test produces a DS posterior of 1 because this model treats the
+test as perfectly identifying DS.
 
-## Important Note
+To try another set of **positive** observations, add a named entry to
+`observations` near the top of [WebPPL_code.js](WebPPL_code.js). Available
+findings are `shortStature`, `cognitiveImpairment`, `highSociability`,
+`slantedEyes`, `flattenedFace`, `broadBrows`, `widelySpacedTeeth`,
+`thinUpperLip`, `visuospatialDeficit`, `languageDeficit`,
+`dsGeneticTest`, and `wsGeneticTest`. Then run it by name:
 
-The probabilities used in this project are simplified and intentionally chosen to make the model's behavior easy to observe. They should not be interpreted as real clinical prevalence rates or diagnostic probabilities.
+```sh
+npm run scenario -- --scenario my_scenario
+```
+
+## How the model works
+
+Each diagnosis starts as an independent Bernoulli hypothesis with an
+illustrative prior. A finding is generated by its associated diagnosis,
+possibly with a specified probability, or by a background chance. For example,
+slanted eyes are true whenever DS is true in this simplified model; otherwise
+they have a 10% background chance. `condition(...)` restricts inference to
+worlds where the chosen findings are true. WebPPL's exact enumeration computes
+the resulting posterior; the program prints one marginal probability per
+diagnosis.
+
+These four numbers **do not need to sum to 100%**. The model allows more than
+one diagnosis to be true at once. Findings not selected by the scenario are
+unobserved; the program omits their random draws because they would not
+change the posterior. This preserves the original likelihoods while keeping
+exact inference fast.
+
+The genetic tests are deterministic here. The model does not represent false
+positives, false negatives, uncertain findings, or diagnoses outside these
+four. Its priors and symptom probabilities are not validated clinical rates.
+Do not use its outputs for patient care.
+
+## Files
+
+- [WebPPL_code.js](WebPPL_code.js): the runnable WebPPL model and scenarios.
+- `Final Report.docx`, when supplied: the original project explanation and
+  experiments. It is not required to run the model.
+- `package.json` and `package-lock.json`: pinned dependency and commands.
+
+WebPPL can run from the command line with Node.js, and its CLI accepts program
+arguments after `--`. See the [official WebPPL usage guide](https://webppl.readthedocs.io/en/master/usage.html)
+and [inference guide](https://webppl.readthedocs.io/en/master/inference/).

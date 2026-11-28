@@ -1,0 +1,13 @@
+{
+  "name": "modeling-clinical-diagnosis",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "webppl WebPPL_code.js -- --scenario prior",
+    "demo": "webppl WebPPL_code.js -- --scenario stage3",
+    "scenario": "webppl WebPPL_code.js --"
+  },
+  "dependencies": {
+    "webppl": "0.9.15"
+  }
+}
